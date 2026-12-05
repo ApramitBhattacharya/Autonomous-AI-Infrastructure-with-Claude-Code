@@ -45,11 +45,13 @@ Only if you want to *run* the code. Reading it, and querying the bundles, needs 
 
 | Tool | Version | Needed for |
 |------|---------|-----------|
-| git | any current | Cloning the history bundles above |
+| `git` | any current | Cloning the history bundles above, plus scaffolding and publishing in `genesis/` |
 | [Claude Code](https://docs.claude.com/en/docs/claude-code) | 2.1 | Running the agents. Both repos are driven through it |
-| Python | 3.12 or later, with [`uv`](https://docs.astral.sh/uv/) | `genesis/` - the scaffolder and the local control plane |
+| Anthropic API key | - | `ANTHROPIC_API_KEY` - powers the Claude sessions in GitHub Actions and `genesis serve` |
+| Python (`python3`) | 3.12 or later, with [`uv`](https://docs.astral.sh/uv/) | `genesis/` and `.genesis/scripts/activate.sh` |
 | [`gh` CLI](https://cli.github.com) | any current | `genesis/` - repo creation, issues, workflow control. Needs `gh auth login` |
 | A GitHub App | - | `genesis/` - the identity a dev system acts as. Permissions are listed in `genesis/README.md` |
+| `openssl` and `curl` | any current | `.genesis/scripts/` - `activate.sh` mints the App JWT and checks App installation with them, and `log.sh` pushes hook logs with `curl` |
 | Go | 1.24 | `MaKlaude/` - building and testing the dev system |
 | Docker | any current | `MaKlaude/` - the container runtime under KinD |
 | [KinD](https://kind.sigs.k8s.io) | `kindest/node:v1.31.2` | `MaKlaude/` - the local Kubernetes cluster its end-to-end tests run against |

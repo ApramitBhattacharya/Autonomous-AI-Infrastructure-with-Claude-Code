@@ -18,9 +18,12 @@ Only if you want to *run* the code. Reading it needs nothing installed.
 | Tool | Version | Needed for |
 |------|---------|-----------|
 | [Claude Code](https://docs.claude.com/en/docs/claude-code) | 2.1 | Running the agents. Both repos are driven through it |
-| Python | 3.12 or later, with [`uv`](https://docs.astral.sh/uv/) | `genesis/` - the scaffolder and the local control plane |
+| Anthropic API key | - | `ANTHROPIC_API_KEY` - powers the Claude sessions in GitHub Actions and `genesis serve` |
+| Python (`python3`) | 3.12 or later, with [`uv`](https://docs.astral.sh/uv/) | `genesis/` and `.genesis/scripts/activate.sh` |
+| `git` | any current | `genesis/` - scaffolding commits, publishing, and cloning dev repos |
 | [`gh` CLI](https://cli.github.com) | any current | `genesis/` - repo creation, issues, workflow control. Needs `gh auth login` |
 | A GitHub App | - | `genesis/` - the identity a dev system acts as. Permissions are listed in `genesis/README.md` |
+| `openssl` and `curl` | any current | `.genesis/scripts/` - `activate.sh` mints the App JWT and checks App installation with them, and `log.sh` pushes hook logs with `curl` |
 | Go | 1.24 | `MaKlaude/` - building and testing the dev system |
 | Docker | any current | `MaKlaude/` - the container runtime under KinD |
 | [KinD](https://kind.sigs.k8s.io) | `kindest/node:v1.31.2` | `MaKlaude/` - the local Kubernetes cluster its end-to-end tests run against |
@@ -33,8 +36,7 @@ usually work, and the pins are what you fall back to when something behaves oddl
 **Chaos Mesh**, installed into the KinD cluster. Use MaKlaude's own installer rather than a manual `helm install`, so you get the pinned chart version the chapter was written against:
 
 ```bash
-cd MaKlaude
-task chaos:install
+(cd MaKlaude && task chaos:install)
 ```
 
 The chaos suites skip themselves when their kubeconfig is unset, so the rest of the end-to-end tests run fine without it.
@@ -44,8 +46,8 @@ The chaos suites skip themselves when their kubeconfig is unset, so the rest of 
 Each snapshot carries its own README with the commands for that tree:
 
 ```bash
-cd genesis   && cat README.md
-cd MaKlaude  && cat README.md
+cat genesis/README.md
+cat MaKlaude/README.md
 ```
 
 A quick check that your toolchain is in order. A few genesis tests ask git what the
@@ -53,11 +55,8 @@ repo tracks, so run them on a copy that's a git repository, which also keeps the
 snapshot clean:
 
 ```bash
-cp -R genesis /tmp/genesis && cd /tmp/genesis
-git init -q && git add -A
-uv sync --locked && uv run --no-sync pytest -q
-
-cd MaKlaude && go test ./...
+(cp -R genesis /tmp/genesis && cd /tmp/genesis && git init -q && git add -A && uv run --frozen pytest -q)
+(cd MaKlaude && go test ./...)
 ```
 
 ## Notes
