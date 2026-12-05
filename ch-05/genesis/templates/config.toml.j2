@@ -1,6 +1,6 @@
 [project]
-name = "{{ project_name }}"
-goal = "{{ goal }}"
+name = {{ project_name | toml_string }}
+goal = {{ goal | toml_string(multiline=True) }}
 
 [loki]
 # Grafana Cloud Loki push endpoint
@@ -24,7 +24,7 @@ gateway_url = ""
 [targets]
 repos = [
 {%- for repo in target_repos %}
-    "{{ repo }}",
+    {{ repo | toml_string }},
 {%- endfor %}
 ]
 {% endif %}

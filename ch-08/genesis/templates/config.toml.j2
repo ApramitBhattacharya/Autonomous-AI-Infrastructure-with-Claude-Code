@@ -1,6 +1,6 @@
 [project]
-name = "{{ project_name }}"
-goal = "{{ goal }}"
+name = {{ project_name | toml_string }}
+goal = {{ goal | toml_string(multiline=True) }}
 
 # Loki activity logging is configured entirely through the environment
 # (GENESIS_LOKI_URL / GENESIS_LOKI_USER / GENESIS_LOKI_TOKEN), not from this
@@ -19,7 +19,7 @@ gateway_url = ""
 [targets]
 repos = [
 {%- for repo in target_repos %}
-    "{{ repo }}",
+    {{ repo | toml_string }},
 {%- endfor %}
 ]
 {% endif %}

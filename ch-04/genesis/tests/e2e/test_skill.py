@@ -43,3 +43,11 @@ def test_skill_mentions_setup_requirements() -> None:
     content = SKILL_PATH.read_text()
     assert "ANTHROPIC_API_KEY" in content
     assert "config.toml" in content
+
+
+def test_skills_have_no_hardcoded_user_home_paths() -> None:
+    skills_dir = SKILL_PATH.parent.parent
+    for skill_md in skills_dir.glob("*/SKILL.md"):
+        content = skill_md.read_text()
+        assert "/Users/" not in content, f"Hardcoded /Users/ path in {skill_md}"
+        assert "/home/" not in content, f"Hardcoded /home/ path in {skill_md}"

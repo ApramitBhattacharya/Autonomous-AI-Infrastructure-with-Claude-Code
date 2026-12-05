@@ -37,7 +37,7 @@ GENESIS_GITHUB_APP_SECRET="-----BEGIN RSA PRIVATE KEY-----
 def _genesis_config_dir() -> Path:
     """Adopter-local config dir (override with GENESIS_CONFIG_DIR; mainly for tests)."""
     override = os.environ.get("GENESIS_CONFIG_DIR")
-    return Path(override) if override else Path.home() / ".config" / "genesis"
+    return Path(override).expanduser() if override else Path.home() / ".config" / "genesis"
 
 
 def ensure_local_env() -> Path:
@@ -78,11 +78,44 @@ SEED_SCRIPTS = [
 ]
 
 
+def toml_string(value: object, multiline: bool = False) -> str:
+    '''Render `value` as a TOML basic string, quotes included.
+
+    `config.toml.j2` used to write `goal = "{{ goal }}"`, and goals are
+    multi-line and quote things, so every scaffolded config was invalid TOML.
+    `multiline` keeps a long goal readable in the file: newlines and tabs stay
+    literal inside `"""..."""`, and everything TOML forbids raw is escaped.
+    A newline right after the opening delimiter is trimmed by TOML, so the
+    value starts on its own line and round-trips exactly.
+    '''
+    out = []
+    for ch in str(value):
+        code = ord(ch)
+        if ch == "\\":
+            out.append("\\\\")
+        elif ch == '"':
+            out.append('\\"')
+        elif multiline and ch in "\n\t":
+            out.append(ch)
+        elif ch in _TOML_SHORT_ESCAPES:
+            out.append(_TOML_SHORT_ESCAPES[ch])
+        elif code < 0x20 or code == 0x7F:
+            out.append(f"\\u{code:04X}")
+        else:
+            out.append(ch)
+    body = "".join(out)
+    return f'"""\n{body}"""' if multiline else f'"{body}"'
+
+
+_TOML_SHORT_ESCAPES = {"\b": "\\b", "\t": "\\t", "\n": "\\n", "\f": "\\f", "\r": "\\r"}
+
+
 def _render_template(name: str, **kwargs: object) -> str:
     env = Environment(
         loader=FileSystemLoader(TEMPLATES_DIR),
         keep_trailing_newline=True,
     )
+    env.filters["toml_string"] = toml_string
     template = env.get_template(name)
     return template.render(**kwargs)
 
@@ -171,6 +204,7 @@ def scaffold_new_repo(
     project_name: str,
 ) -> None:
     """Create a new repo with full dev system scaffolding (embedded)."""
+    path = path.expanduser()
     ensure_local_env()
     path.mkdir(parents=True, exist_ok=True)
 
@@ -218,6 +252,7 @@ def scaffold_existing_repo(
     project_name: str,
 ) -> None:
     """Add dev system scaffolding to an existing repo (embedded)."""
+    path = path.expanduser()
     if not (path / ".git").is_dir():
         raise ValueError(f"{path} is not a git repository")
 
@@ -262,6 +297,7 @@ def scaffold_external_dev_repo(
     project_name: str,
 ) -> None:
     """Create a separate dev repo that manages work across target repos."""
+    dev_path = dev_path.expanduser()
     ensure_local_env()
     dev_path.mkdir(parents=True, exist_ok=True)
 

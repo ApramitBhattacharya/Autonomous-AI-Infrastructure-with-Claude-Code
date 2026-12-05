@@ -47,33 +47,39 @@ Based on topology:
 
 ## Step 4: Scaffold
 
-Run the appropriate scaffold command:
+Run the appropriate scaffold command from this genesis project root (`ch-09/genesis` from the companion repository root):
 
 **New repo:**
 ```bash
-cd /Users/gigi/git/genesis && uv run python -c "
+uv run python - <<'PY'
 from pathlib import Path
 from genesis.scaffold import scaffold_new_repo
-scaffold_new_repo(Path('<repo_path>'), '<goal>', '<project_name>')
-"
+
+goal = """<goal>"""
+scaffold_new_repo(Path("<repo_path>").expanduser(), goal, "<project_name>")
+PY
 ```
 
 **Existing repo:**
 ```bash
-cd /Users/gigi/git/genesis && uv run python -c "
+uv run python - <<'PY'
 from pathlib import Path
 from genesis.scaffold import scaffold_existing_repo
-scaffold_existing_repo(Path('<repo_path>'), '<goal>', '<project_name>')
-"
+
+goal = """<goal>"""
+scaffold_existing_repo(Path("<repo_path>").expanduser(), goal, "<project_name>")
+PY
 ```
 
 **Multi-repo:**
 ```bash
-cd /Users/gigi/git/genesis && uv run python -c "
+uv run python - <<'PY'
 from pathlib import Path
 from genesis.scaffold import scaffold_external_dev_repo
-scaffold_external_dev_repo(Path('<dev_repo_path>'), [<target_repos>], '<goal>', '<project_name>')
-"
+
+goal = """<goal>"""
+scaffold_external_dev_repo(Path("<dev_repo_path>").expanduser(), [<target_repos>], goal, "<project_name>")
+PY
 ```
 
 ## Step 5: GitHub Setup
@@ -87,25 +93,28 @@ Ask the user:
 > - Push the scaffold
 > - Open issue #1 (onboarding) with your goal
 
-If yes, run:
+If yes, run from this genesis project root (`ch-09/genesis` from the companion repository root):
 
 ```bash
-cd /Users/gigi/git/genesis && uv run python -c "
+uv run python - <<'PY'
 from pathlib import Path
 from genesis.github import publish_to_github
-url = publish_to_github(Path('<repo_path>'), '<project_name>', '<goal>', org='<org_or_none>', private=True)
+
+goal = """<goal>"""
+url = publish_to_github(Path("<repo_path>").expanduser(), "<project_name>", goal, org="<org_or_none>", private=True)
 print(url)
-"
+PY
 ```
 
 For existing repos that are already on GitHub, skip repo creation and just open the issue:
 
 ```bash
-cd /Users/gigi/git/genesis && uv run python -c "
+uv run python - <<'PY'
 from pathlib import Path
 from genesis.github import open_onboarding_issue
-open_onboarding_issue(Path('<repo_path>'))
-"
+
+open_onboarding_issue(Path("<repo_path>").expanduser())
+PY
 ```
 
 ## Step 6: Summary

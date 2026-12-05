@@ -18,6 +18,8 @@ class GitHubError(Exception):
 
 def _run_gh(args: list[str], cwd: Path | None = None) -> str:
     """Run a gh CLI command and return stdout."""
+    if cwd is not None:
+        cwd = cwd.expanduser()
     result = subprocess.run(
         ["gh", *args],
         capture_output=True,
@@ -31,6 +33,7 @@ def _run_gh(args: list[str], cwd: Path | None = None) -> str:
 
 def _run_git(repo_path: Path, *args: str) -> str:
     """Run a git command and return stdout."""
+    repo_path = repo_path.expanduser()
     result = subprocess.run(
         ["git", "-C", str(repo_path), *args],
         capture_output=True,
@@ -102,6 +105,7 @@ def create_github_repo(
 
 def push_to_github(repo_path: Path, repo_url: str) -> None:
     """Point `origin` at the repo over SSH and push main. See [ssh_remote_url]."""
+    repo_path = repo_path.expanduser()
     ssh_url = ssh_remote_url(repo_url)
 
     try:
@@ -130,6 +134,7 @@ def push_to_github(repo_path: Path, repo_url: str) -> None:
 
 def open_onboarding_issue(repo_path: Path) -> str:
     """Create the onboarding issue (#1) from .genesis/onboarding.md. Returns issue URL."""
+    repo_path = repo_path.expanduser()
     onboarding_path = repo_path / ".genesis" / "onboarding.md"
     if not onboarding_path.exists():
         raise GitHubError(f"No onboarding file found at {onboarding_path}")
@@ -169,6 +174,7 @@ def disable_seed_workflows(repo_path: Path, timeout: float = 30.0) -> list[str]:
     all seed workflows are visible or ``timeout`` elapses, then disable each active
     one by ID. Returns the names of the workflows that were disabled.
     """
+    repo_path = repo_path.expanduser()
     deadline = time.monotonic() + timeout
     workflows = _list_workflows(repo_path)
     while len(workflows) < len(SEED_WORKFLOWS) and time.monotonic() < deadline:
@@ -204,6 +210,7 @@ def publish_to_github(
 
     Returns the repo URL.
     """
+    path = path.expanduser()
     # Ensure the branch is named main
     try:
         _run_git(path, "branch", "-M", "main")

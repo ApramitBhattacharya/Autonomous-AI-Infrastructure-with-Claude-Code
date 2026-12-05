@@ -36,8 +36,9 @@ If `$ARGUMENTS` is empty, ask the user which phase. Default suggestion: `bootstr
 
 Check that the prerequisites are satisfied. **Do not paper over failures by assuming a default — surface the missing piece and let the user fix it.**
 
+Run from this genesis project root (`ch-03/genesis` from the companion repository root):
+
 ```bash
-cd /Users/gigi/git/genesis
 test -f .envrc && echo ".envrc present"
 direnv status | grep -E "Loaded|allowed" || echo "direnv NOT loaded — run: direnv allow"
 gh auth status --active 2>&1 | head -5
@@ -55,7 +56,7 @@ If the `delete_repo` scope is missing, tell the user to run `gh auth refresh -h 
 ### `bootstrap`
 
 ```bash
-cd /Users/gigi/git/genesis && uv run python scripts/manual_e2e.py bootstrap
+uv run python scripts/manual_e2e.py bootstrap
 ```
 
 This will (in order):
@@ -70,7 +71,7 @@ Report back to the user: repo URL, issue URL, expected Pages URL. Tell them the 
 ### `verify`
 
 ```bash
-cd /Users/gigi/git/genesis && uv run python scripts/manual_e2e.py verify
+uv run python scripts/manual_e2e.py verify
 ```
 
 Default wait is 600s (10 min) for the Pages URL to return 200. If the user knows the dev system is still mid-flight, raise it: `--wait 1800` for 30 min, `--wait 3600` for an hour. Use `--headed` to watch the browser drive the game.
@@ -84,7 +85,7 @@ The Playwright script plays a deterministic game: X clicks cell 0, O clicks 3, X
 ### `cleanup`
 
 ```bash
-cd /Users/gigi/git/genesis && uv run python scripts/manual_e2e.py cleanup
+uv run python scripts/manual_e2e.py cleanup
 ```
 
 Deletes the GitHub repo and clears state. Fails clearly if `delete_repo` scope is missing.
