@@ -33,7 +33,12 @@ usually work, and the pins are what you fall back to when something behaves oddl
 
 ### Also for this chapter
 
-A free **Grafana Cloud** account, for Loki and the dashboards built on it. The chapter uses the free tier throughout, and the `GENESIS_LOKI_URL`, `GENESIS_LOKI_USER` and `GENESIS_LOKI_TOKEN` environment variables carry the credentials. Nothing here is committed.
+- A free **Grafana Cloud** account, for Loki and the dashboards built on it. The chapter uses the free tier throughout:
+  - `GENESIS_LOKI_URL`, `GENESIS_LOKI_USER` and `GENESIS_LOKI_TOKEN` (a `glc_...` Loki access-policy token with `logs:write`) push hook logs from `.genesis/scripts/log.sh`.
+  - `GRAFANA_URL` and `GRAFANA_TOKEN` (a `glsa_...` Grafana service-account token with the Editor role, separate from `GENESIS_LOKI_TOKEN`) authenticate `genesis/scripts/upload-dashboard.sh`.
+- Optional `GENESIS_COST_CEILING` (a USD limit such as `5`) caps cumulative session spend across a local `genesis serve` continuation chain.
+
+Put these in `~/.config/genesis/.env` (or export them in your shell). Nothing here is committed.
 
 ## Running it
 
@@ -44,11 +49,19 @@ cat genesis/README.md
 cat MaKlaude/README.md
 ```
 
-A quick check that your toolchain is in order:
+To run the local control plane (`genesis serve`) from inside a clone of a managed dev repo:
 
 ```bash
-(cd genesis  && uv run --frozen pytest -q)
-(cd MaKlaude && go test ./...)
+uv run --project /path/to/ch-08/genesis --frozen genesis serve
+```
+
+(Or install the CLI once with `(cd genesis && uv tool install .)` and run `genesis serve` directly.)
+
+A quick check that your toolchain is in order (`MaKlaude/test/devsystem/gitignore_test.go` calls `git check-ignore`, so running on a `/tmp` copy initialized with `git init -q` keeps the snapshot clean and works even on a ZIP download with no `.git`):
+
+```bash
+(cd genesis && uv run --frozen pytest -q)
+(cp -R MaKlaude /tmp/MaKlaude && cd /tmp/MaKlaude && git init -q && go test ./...)
 ```
 
 ## Notes
